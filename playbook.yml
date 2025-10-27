@@ -1,0 +1,35 @@
+---
+- name: Install Docker and create a file
+  hosts: all
+  become: yes
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Upgrade all packages
+      apt:
+        upgrade: yes
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Enable and start Docker service
+      systemd:
+        name: docker
+        enabled: yes
+        state: started
+
+    - name: Create a confirmation file
+      copy:
+        dest: /home/ubuntu/info.txt
+        content: |
+          ✅ Docker installation completed successfully!
+          Hostname: {{ ansible_hostname }}
+          Date: {{ ansible_date_time.date }}
+          Managed by Ansible.
+        owner: ubuntu
+        group: ubuntu
+        mode: '0644'
